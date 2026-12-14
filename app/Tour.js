@@ -5,11 +5,11 @@ const key='pathwise.tour.v1';
 const steps=[
  ['.goal','Set your retirement goal','Choose annual income or a total portfolio target. Enter an amount in today’s dollars. Switching views converts the same goal.'],
  ['.fields','Enter your salary','Use your gross annual salary and the age you want to retire. Press Enter or leave a field to update the projection.'],
- ['.preset','Choose your assumptions','Pick an annual raise and investment return. Select your state below to estimate income and payroll taxes.'],
+ ['.preset','Choose your assumptions','Pick a raise, investment return and share of gross pay to invest. Select your state below to estimate income and payroll taxes.'],
  ['.mode-toggle','Explore Advanced mode','This switch reveals detailed settings. The next steps open them for you. You can change the withdrawal rate in the sidebar.'],
  ['#advanced-editor','Adjust a specific year','Enter a salary for a year to override a milestone. Later raises use that salary until the next change. Clear the override to undo it.'],
  ['#living','Monthly living expenses','Enter monthly costs by category. The projection increases them each year with inflation.'],
- ['#career','Career milestones','Add a promotion or job change with a role, age and new salary. Duplicate your path to compare different timelines.'],
+ ['#career','Career milestones','In either mode, add a promotion or job change with a role, year and new salary. Duplicate your path to compare different timelines.'],
  ['#investing','Investment accounts','Set starting balances and contributions for each account. Use a percentage of gross pay, a fixed yearly amount, or both. Add employer matching where applicable.'],
  ['#house','Home purchase','Turn on the purchase option and choose an age. The upfront cost applies once and the new monthly cost replaces your housing expense.'],
  ['#family','Children and family','Add a named monthly expense. Leave it ongoing or uncheck Ongoing expense to set the last age it applies.'],

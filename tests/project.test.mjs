@@ -59,3 +59,17 @@ test('year guidance distinguishes purchase and retirement shortfalls',()=>{
  assert.match(shortfallHint({homeUpfront:50000,age:30},55),/home purchase/);
  assert.match(shortfallHint({age:60},55),/retiring later/);
 });
+test('new paths invest with salary and milestones until retirement',()=>{
+ const p=newPath(sample,'Test');p.salary=60000;p.milestones=[{age:p.age+1,title:'Promotion',salary:90000}];
+ const rows=project(p);
+ assert.equal(rows[0].contribution,6000);
+ assert.equal(rows[0].investments,6000);
+ assert.equal(rows[1].contribution,9000);
+ assert.equal(rows.at(-1).contribution,0);
+ assert.equal(project({...p,contributionRate:0})[0].investments,0);
+});
+test('preset replaces total without adding fixed contributions twice',()=>{
+ const row=project({...sample,contributionRate:5})[0];
+ assert.equal(row.contribution,3250);
+ assert.equal(project({...sample,contributionRate:null})[0].contribution,10500);
+});

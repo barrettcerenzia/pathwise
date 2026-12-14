@@ -39,3 +39,5 @@ body:has(.tour-panel){overflow:hidden}
 .current-issue,.flagged:focus{outline:2px solid #e99830;outline-offset:-2px;background:#ffedc6}
 .year-flag{background:transparent;border:0;color:#ae5700;padding:3px 8px 3px 0;font-size:16px}
 .table-scroll th{z-index:1}
+.restore-rate{display:block;color:#0066cc;padding:6px 0;background:transparent;border:0;font-size:12px}
+#career button{margin-top:10px}
