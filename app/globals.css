@@ -19,7 +19,13 @@ aside .year-editor{grid-template-columns:1fr}
 body:has(.tour-panel){overflow:hidden}
 .tour-shade{position:fixed;inset:0;background:#12213b66;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);z-index:1000}
 .tour-focus{position:relative;z-index:1001;pointer-events:none;background:#fff;outline:3px solid #3995ff;outline-offset:6px;border-radius:10px;box-shadow:0 0 0 7px white}
-.tour-panel{position:fixed;z-index:1002;left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 28px));max-height:60dvh;overflow:auto;background:#fff;box-shadow:0 14px 55px #10244340;border-radius:19px;padding:22px}
+.tour-panel{position:fixed;z-index:1002;width:min(350px,calc(100vw - 28px));max-height:60dvh;overflow:auto;background:#fff;box-shadow:0 14px 55px #10244340;border-radius:19px;padding:22px}
 .tour-panel small{color:#0066cc;font-weight:650;letter-spacing:1px}
 .tour-panel p{color:#485972;margin:8px 0 18px}
 .tour-controls button:first-child{margin-right:auto;border:0;color:#48617c}
+
+.planner-link{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:10px 15px 10px 10px;border:1px solid #cddfff;border-radius:10px;background:#eaf2ff;color:#0066cc;font-size:13px;font-weight:600;text-decoration:none}
+.planner-link:hover{background:#dceaff}
+.planner-link:focus-visible{outline:3px solid #84baff;outline-offset:3px}
+.planner-status p:empty{display:none}
+@media(max-width:700px){.tour-panel{padding:16px}.tour-panel p{font-size:13px;line-height:1.4}.tour-panel h2{margin:6px 0}.tour-controls{gap:4px}.tour-controls button{padding:9px}}

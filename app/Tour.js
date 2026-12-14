@@ -50,16 +50,40 @@ export default function Tour({advanced,setAdvanced}){
   target.classList.add('tour-focus');
   const box=panel.current;
   function place(){
-   const h=box.offsetHeight,room=window.innerHeight-h-42;
-   const rect=target.getBoundingClientRect();
-   window.scrollBy(0,rect.top-Math.max(15,(room-rect.height)/2));
-   const pos=target.getBoundingClientRect();
-   box.style.top=pos.top>h+30&&pos.bottom>room?'14px':'auto';
-   box.style.bottom=box.style.top==='auto'?'14px':'auto';
+   const gap=22, pad=14, width=document.documentElement.clientWidth, height=window.innerHeight;
+   const w=box.offsetWidth,h=box.offsetHeight;
+   const clamp=(value,limit)=>Math.max(pad,Math.min(value,limit-pad));
+   const before=target.getBoundingClientRect();
+   const right=width-before.right>=w+gap+pad;
+   const left=before.left>=w+gap+pad;
+   const beside=right||left;
+   // Keep the start of long editors visible on narrow screens.
+   const room=height-2*pad-(beside?0:h+gap);
+   const visible=Math.min(before.height,room);
+   const top=pad+(room-visible)/2;
+   if(before.top<pad||before.top+visible>height-pad||(!beside&&before.bottom+h+gap>height-pad&&before.top<h+gap+pad)){
+    window.scrollBy({top:before.top-top,behavior:'instant'});
+   }
+   const r=target.getBoundingClientRect();
+   let x,y;
+   if(beside){
+    x=right?r.right+gap:r.left-w-gap;
+    y=r.top+Math.min(r.height,height-2*pad)/2-h/2;
+   }else{
+    x=r.left+(r.width-w)/2;
+    const above=r.top>=h+gap+pad && r.bottom+h+gap>height-pad;
+    const anchor=target.querySelector('summary, h2');
+    const edge=r.height>room&&anchor?anchor.getBoundingClientRect().bottom:r.bottom;
+    y=above?r.top-h-gap:edge+gap;
+   }
+   box.style.left=clamp(x,width-w)+'px';
+   box.style.top=clamp(y,height-h)+'px';
   }
   place();box.querySelector('.primary').focus({preventScroll:true});
+  const observer=new ResizeObserver(place);
+  observer.observe(box);observer.observe(target);
   window.addEventListener('resize',place);
-  return ()=>{window.removeEventListener('resize',place);target.classList.remove('tour-focus');};
+  return ()=>{observer.disconnect();window.removeEventListener('resize',place);target.classList.remove('tour-focus');};
  },[step]);
  return <><button ref={trigger} onClick={start}>Take a tour</button>
  {step>=0&&<><div className="tour-shade" aria-hidden="true"/>
