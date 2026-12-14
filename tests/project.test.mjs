@@ -8,3 +8,22 @@ test('retirement ends salary and contributions and starts withdrawals',()=>{cons
 test('withdrawal rate changes target progress and actual retirement withdrawals',()=>{const p={...structuredClone(sample),retirementAge:sample.age,inflation:0};const a=project({...p,withdrawalRate:4})[0],b=project({...p,withdrawalRate:5})[0];assert.equal(a.withdrawal,320);assert.equal(b.withdrawal,400);assert.equal(b.progress,b.investments/(p.targetIncome/.05)*100);assert.throws(()=>project({...p,withdrawalRate:0}));});
 test('home purchase replaces housing and charges upfront cost only once',()=>{const p={...structuredClone(sample),inflation:0,home:{enabled:true,age:24,upfront:60000,monthly:2200}};const base=project({...p,home:{enabled:false}}),r=project(p);assert.equal(r[0].expenses,base[0].expenses);assert.equal(r[1].expenses-base[1].expenses,68400);assert.equal(r[2].expenses-base[2].expenses,8400);assert.equal(r[1].homeUpfront,60000);assert.ok(r[1].shortfall>0);});
 test('temporary and ongoing family events add together with inflation',()=>{const p={...structuredClone(sample),familyEvents:[{startAge:24,endAge:25,ongoing:false,monthly:500},{startAge:25,ongoing:true,monthly:200}]};const r=project(p);assert.equal(r[0].familyCost,0);assert.equal(r[1].familyCost,500*12*1.02);assert.ok(Math.abs(r[2].familyCost-700*12*1.02**2)<1e-8);assert.equal(r[3].familyCost,200*12*1.02**3);});
+import {axis,parseDraft,estimateTax} from '../lib/controls.mjs';
+test('numeric drafts preserve blank vs zero and accept pasted amounts',()=>{
+ assert.equal(parseDraft('',0,100),null);
+ assert.equal(parseDraft('0',0,100),0);
+ assert.equal(parseDraft('$65,000.50',0,100000),65000.5);
+ assert.equal(parseDraft('.75',0,100),.75);
+ assert.equal(parseDraft('1,23',0,1000),null);
+});
+test('rounded ticks cover peak and include zero',()=>{
+ assert.deepEqual(axis(984223),[0,250000,500000,750000,1000000]);
+ for(const peak of [0,.5,91,65000,2167738])assert.ok(axis(peak).at(-1)>=peak);
+});
+test('automatic tax applies deduction, marginal rates and employee payroll tax',()=>{
+ assert.equal(estimateTax(0),0);
+ assert.equal(estimateTax(65000),1280+35600*.12+65000*.0765);
+ const rows=project({...sample,autoTax:true});
+ assert.equal(rows[0].taxPaid,estimateTax(65000));
+ assert.equal(rows.at(-1).taxPaid,0);
+});
