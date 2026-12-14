@@ -1,0 +1,2 @@
+export const metadata = {title: "Contact us | Pathwise"};
+export default function Info(){return <main className="info-page"><a className="planner-link" href="/">← Back to planner</a><article><h1>Contact us</h1><p>For feedback, support or a privacy request, visit Barrett Cerenzia’s GitHub profile for available contact options.</p><a className="planner-link" href="https://github.com/barrettcerenzia" rel="noreferrer">Visit Barrett on GitHub ↗</a><p>Keep financial details, passwords and account identifiers out of public posts.</p></article></main>}

@@ -2,7 +2,7 @@
 import Tour from './Tour';
 import {useState,useEffect,useRef} from 'react';
 import {getSupabase} from '../lib/supabase';
-import {sample,project,newPath,shortfallHint,changeStartingAge} from '../lib/project.mjs';
+import {allocateBalance,sample,project,newPath,shortfallHint,changeStartingAge} from '../lib/project.mjs';
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
 const initial=()=>[structuredClone(sample),{...structuredClone(sample),name:'A different direction',salary:80000,milestones:[]}];
 import {states} from '../lib/state-tax.mjs';
@@ -38,6 +38,11 @@ export default function Page(){
   tr.focus({preventScroll:true});
   document.getElementById('year-alert')?.scrollIntoView({block:'nearest'});
  }
+ function resetPath(){
+  if(!window.confirm('Reset this path to its starting defaults? Its name and shared timeline will stay. Save to keep the reset.'))return;
+  setPaths(paths.map((path,i)=>i===active?newPath(path,path.name):path));
+  setSelectedIssue(null);setNotice('Path reset. Save to keep this change.');
+ }
  function createPath(){
   let n=1;
   while(paths.some(path=>path.name==='New path '+n))n++;
@@ -49,8 +54,8 @@ export default function Page(){
  const [user,setUser]=useState(null),[storageReady,setStorageReady]=useState(false),[storageBusy,setStorageBusy]=useState(false),[cloudReady,setCloudReady]=useState(false);
  const owner=useRef(null);
  function validate(data){
-  if(!Array.isArray(data)||!data.length||data.length>4)throw Error('Saved plans have an unsupported format.');
-  data.forEach(x=>{if(!x||!Array.isArray(x.accounts)||!Array.isArray(x.loans)||!Array.isArray(x.milestones)||!x.expenses||!Number.isInteger(x.age)||!Number.isInteger(x.endAge)||x.endAge<=x.age||x.endAge-x.age>100)throw Error('Saved plan timeline is invalid.');const rows=project(x);if(rows.some(r=>!Number.isFinite(r.investments)))throw Error('Saved plan values are invalid.');});
+  if(!Array.isArray(data)||!data.length||data.length>4||JSON.stringify(data).length>500000)throw Error('Saved plans have an unsupported format.');
+  data.forEach(x=>{if(!x||!Array.isArray(x.accounts)||!x.accounts.length||x.accounts.length>100||x.accounts.some(a=>!Number.isFinite(a.balance)||a.balance<0)||!Array.isArray(x.loans)||x.loans.length>100||x.milestones?.length>150||x.familyEvents?.length>500||!Array.isArray(x.milestones)||!x.expenses||!Number.isInteger(x.age)||x.age<1||x.age>99||x.endAge>199||!Number.isInteger(x.endAge)||x.endAge<=x.age||x.endAge-x.age>100)throw Error('Saved plan timeline is invalid.');const rows=project(x);if(rows.some(r=>!Number.isFinite(r.investments)))throw Error('Saved plan values are invalid.');});
   return data;
  }
  async function readCloud(id){
@@ -67,7 +72,7 @@ export default function Page(){
   const {data:{subscription}}=db.auth.onAuthStateChange((event,session)=>{
    const id=session?.user?.id??null;
    if(event!=='INITIAL_SESSION'&&owner.current===id)return;
-   owner.current=id;setUser(session?.user??null);setStorageReady(true);setCloudReady(false);setPaths(initial());setActive(0);setNotice('');
+   setGoal(60000);setWithdrawalRate(4);setSelectedIssue(null);owner.current=id;setUser(session?.user??null);setStorageReady(true);setCloudReady(false);setPaths(initial());setActive(0);setNotice('');
    if(id){setStorageBusy(true);setTimeout(()=>{if(!alive||owner.current!==id)return;readCloud(id).catch(e=>{if(alive&&owner.current===id)setNotice(e.message);}).finally(()=>{if(alive&&owner.current===id)setStorageBusy(false);});},0);}
    else setStorageBusy(false);
   });
@@ -79,7 +84,7 @@ export default function Page(){
    const {error}=await getSupabase().from('saved_plans').upsert({user_id:id,paths,updated_at:new Date().toISOString()});
    if(error)throw error;
    if(owner.current===id)setNotice('Plans saved to your account.');
-  }else{localStorage.setItem('pathwise.prototype',JSON.stringify(paths));setNotice('Paths saved on this browser.');}}
+  }else{localStorage.setItem('pathwise.prototype',JSON.stringify(paths));setNotice('Saved on this browser. Anyone using this browser profile can load these paths.');}}
   catch(e){if(owner.current===id)setNotice('Save failed: '+e.message);}
   finally{if(owner.current===id)setStorageBusy(false);}
  }
@@ -90,7 +95,7 @@ export default function Page(){
   catch(e){if(owner.current===id)setNotice('Load failed: '+e.message);}
   finally{if(owner.current===id)setStorageBusy(false);}
  }
- return <><header><a className="brand" href="/">◈ <span>Pathwise</span></a><div className="actions"><button disabled={!storageReady||storageBusy} onClick={load}>Load saved</button><button className="primary" disabled={!storageReady||storageBusy||(!!user&&!cloudReady)} onClick={save}>{storageBusy?'Please wait…':user?'Save to account':'Save on browser'}</button><button className="mode-toggle" role="switch" aria-checked={advanced} aria-controls="advanced-editor" onClick={()=>setAdvanced(!advanced)}><span>Advanced mode</span><span className="switch-track" aria-hidden="true"><span/></span></button><a className="account-avatar" href="/account" aria-label="Your account" title="Your account"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2" strokeLinecap="round"/></svg></a></div></header><main><div className="intro"><div><p className="eyebrow">YOUR NEXT CHAPTER, IN PERSPECTIVE</p><h1>Different paths.<br/><span>One future worth planning.</span></h1><p>Explore how your career choices shape your financial freedom.</p></div><div className="goal"><div className="segments goal-segments" role="group" aria-label="Retirement goal type"><button aria-pressed={goalType==='income'} onClick={()=>setGoalType('income')}>Annual income</button><button aria-pressed={goalType==='total'} onClick={()=>setGoalType('total')}>Total retirement goal</button></div><Field label={goalType==='income'?"Retirement income · today's dollars / year":"Total portfolio goal · today's dollars"} value={goalType==='income'?goal:Math.round(goal/rate)} min={1} max={goalType==='income'?10000000:250000000} onChange={v=>setGoal(goalType==='income'?v:v*rate)}/><p className="goal-equivalent">{goalType==='income'?`${money(goal/rate)} portfolio target`:`${money(goal)} annual income`} at a {withdrawalRate}% withdrawal rate.</p><small>Temporary what-if · doesn't change saved paths</small></div></div><div className="planner-status">{storageReady&&!user&&<Tour advanced={advanced} setAdvanced={setAdvanced}/>}<p role="status">{user?`Account: ${user.email} · `:''}{notice}</p></div><nav className="tabs" aria-label="Career paths">{paths.map((x,i)=><button key={i} aria-pressed={active===i} onClick={()=>{setActive(i);setSelectedIssue(null);}}>{x.name}</button>)}<button className="primary" disabled={paths.length>=4} onClick={createPath}>+ New path</button><button disabled={paths.length>=4} onClick={()=>{setPaths([...paths,{...structuredClone(p),name:p.name+' copy'}]);setActive(paths.length);}}>+ Duplicate path</button></nav><div className="workspace"><aside><div className="section-head"><h2>Your path</h2><button disabled={paths.length===1} onClick={()=>{setPaths(paths.filter((_,i)=>i!==active));setActive(0);}}>Delete</button></div><label>Path name<input value={p.name} maxLength={60} onChange={e=>update('name',e.target.value)}/></label><div className="fields"><Field label="Starting age" min={1} max={99} value={p.age} onChange={age=>{
+ return <><header><a className="brand" href="/">◈ <span>Pathwise</span></a><div className="actions"><button disabled={!storageReady||storageBusy} onClick={load}>Load saved</button><button className="primary" disabled={!storageReady||storageBusy||(!!user&&!cloudReady)} onClick={save}>{storageBusy?'Please wait…':user?'Save to account':'Save on browser'}</button><button className="mode-toggle" role="switch" aria-checked={advanced} aria-controls="advanced-editor" onClick={()=>setAdvanced(!advanced)}><span>Advanced mode</span><span className="switch-track" aria-hidden="true"><span/></span></button><a className="account-avatar" href="/account" aria-label="Your account" title="Your account"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2" strokeLinecap="round"/></svg></a></div></header><main><div className="intro"><div><p className="eyebrow">YOUR NEXT CHAPTER, IN PERSPECTIVE</p><h1>Different paths.<br/><span>One future worth planning.</span></h1><p>Explore how your career choices shape your financial freedom.</p></div><div className="goal"><div className="segments goal-segments" role="group" aria-label="Retirement goal type"><button aria-pressed={goalType==='income'} onClick={()=>setGoalType('income')}>Annual income</button><button aria-pressed={goalType==='total'} onClick={()=>setGoalType('total')}>Total retirement goal</button></div><Field label={goalType==='income'?"Retirement income · today's dollars / year":"Total portfolio goal · today's dollars"} value={goalType==='income'?goal:Math.round(goal/rate)} min={1} max={goalType==='income'?10000000:250000000} onChange={v=>setGoal(goalType==='income'?v:v*rate)}/><p className="goal-equivalent">{goalType==='income'?`${money(goal/rate)} portfolio target`:`${money(goal)} annual income`} at a {withdrawalRate}% withdrawal rate.</p><small>Temporary what-if · doesn't change saved paths</small></div></div><div className="planner-status">{storageReady&&!user&&<Tour advanced={advanced} setAdvanced={setAdvanced}/>}<p role="status">{user?`Account: ${user.email} · `:''}{notice}</p></div><nav className="tabs" aria-label="Career paths">{paths.map((x,i)=><button key={i} aria-pressed={active===i} onClick={()=>{setActive(i);setSelectedIssue(null);}}>{x.name}</button>)}<button className="primary" disabled={paths.length>=4} onClick={createPath}>+ New path</button><button disabled={paths.length>=4} onClick={()=>{setPaths([...paths,{...structuredClone(p),name:p.name+' copy'}]);setActive(paths.length);}}>+ Duplicate path</button></nav><div className="workspace" key={user?.id??'guest'}><aside><div className="section-head"><h2>Your path</h2><button disabled={paths.length===1} onClick={()=>{setPaths(paths.filter((_,i)=>i!==active));setActive(0);}}>Delete</button></div><button className="reset-path" onClick={resetPath}>Reset path</button><label>Path name<input value={p.name} maxLength={60} onChange={e=>update('name',e.target.value)}/></label><div className="fields"><Field label="Starting age" min={1} max={99} value={p.age} onChange={age=>{
  const adjusted=paths.some(x=>x.retirementAge<age);
  setPaths(changeStartingAge(paths,age));setSelectedIssue(null);
  setNotice(adjusted?'Starting age updated for all paths. Earlier retirement ages were moved to the starting age.':'Starting age updated for all paths.');
@@ -102,6 +107,7 @@ export default function Page(){
 <p className="tax-note"><b>{money(rows[0].contribution/12)}/month</b> · {money(rows[0].contribution)} in year one, before employer match.</p>
 {p.contributionRate==null?<small>Using individual account settings. Pick a percentage to set your total contribution.</small>:<><small>{p.contributionRate}% of gross salary, adjusted for available cash. Changes with raises and promotions.</small><button className="restore-rate" onClick={()=>update('contributionRate',null)}>Use account settings</button></>}
 </div>
+{!advanced&&<><Field label="Starting investment balance ($)" max={100000000} value={Number(p.accounts.reduce((n,a)=>n+a.balance,0).toFixed(2))} onChange={amount=>update('accounts',allocateBalance(p.accounts,amount))}/><small>Total already invested at age {p.age}. Edits preserve your account proportions. An empty portfolio starts in the first account.</small></>}
 <small>All paths start in {p.year} at age {p.age}. Projections run through age {p.endAge}.</small>
 {(p.milestones.some(m=>m.age<p.age)||Object.keys(p.yearOverrides??{}).some(a=>Number(a)<p.age))&&<p className="tax-note">Earlier milestones and salary overrides are outside this projection. Enter your current salary as the starting salary.</p>}
 {(p.home?.enabled&&p.home.age<p.age||p.familyEvents?.some(e=>e.startAge<p.age))&&<p className="tax-note">Earlier life events only include costs still active at your starting age.</p>}

@@ -80,3 +80,12 @@ test('shared age aligns paths and preserves future milestone ages',()=>{
  assert.equal(project(paths[0])[3].salary,120000);
  assert.equal(sample.age,23);
 });
+import {allocateBalance} from '../lib/project.mjs';
+test('existing savings grow once at age 35 and reset independently',()=>{
+ const p=newPath({...sample,age:35},'Fresh');
+ p.accounts=allocateBalance(p.accounts,100000);
+ assert.equal(project(p)[0].investments,106000);
+ assert.equal(project(newPath(p,p.name))[0].investments,0);
+ assert.equal(allocateBalance(sample.accounts,12345.67).reduce((n,a)=>n+Math.round(a.balance*100),0),1234567);
+ assert.equal(sample.accounts[0].balance,5000);
+});
