@@ -14,3 +14,12 @@ aside .advanced-editor{padding:0;border:0;margin:20px 0}
 aside .year-editor{grid-template-columns:1fr}
 .results,aside{min-width:0}
 @media(max-width:700px){.workspace{display:flex;flex-direction:column}.results{display:contents}.stats{order:-1;margin:0}aside,.chart-card,.table-card{width:100%}}
+.planner-status,.tour-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.planner-status{margin-top:16px}
+body:has(.tour-panel){overflow:hidden}
+.tour-shade{position:fixed;inset:0;background:#12213b66;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);z-index:1000}
+.tour-focus{position:relative;z-index:1001;pointer-events:none;background:#fff;outline:3px solid #3995ff;outline-offset:6px;border-radius:10px;box-shadow:0 0 0 7px white}
+.tour-panel{position:fixed;z-index:1002;left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 28px));max-height:60dvh;overflow:auto;background:#fff;box-shadow:0 14px 55px #10244340;border-radius:19px;padding:22px}
+.tour-panel small{color:#0066cc;font-weight:650;letter-spacing:1px}
+.tour-panel p{color:#485972;margin:8px 0 18px}
+.tour-controls button:first-child{margin-right:auto;border:0;color:#48617c}
