@@ -73,3 +73,10 @@ test('preset replaces total without adding fixed contributions twice',()=>{
  assert.equal(row.contribution,3250);
  assert.equal(project({...sample,contributionRate:null})[0].contribution,10500);
 });
+import {changeStartingAge} from '../lib/project.mjs';
+test('shared age aligns paths and preserves future milestone ages',()=>{
+ const paths=changeStartingAge([sample,newPath(sample,'New')],32);
+ for(const p of paths){const rows=project(p);assert.equal(rows[0].age,32);assert.equal(rows[0].year,2027);assert.equal(rows[3].age,35);}
+ assert.equal(project(paths[0])[3].salary,120000);
+ assert.equal(sample.age,23);
+});
