@@ -29,3 +29,13 @@ body:has(.tour-panel){overflow:hidden}
 .planner-link:focus-visible{outline:3px solid #84baff;outline-offset:3px}
 .planner-status p:empty{display:none}
 @media(max-width:700px){.tour-panel{padding:16px}.tour-panel p{font-size:13px;line-height:1.4}.tour-panel h2{margin:6px 0}.tour-controls{gap:4px}.tour-controls button{padding:9px}}
+.year-alert{background:#fff6df;border:1px solid #f6d799;border-radius:14px;padding:16px 18px;margin:14px 0;color:#814308;font-size:14px;scroll-margin:16px}
+.year-alert p{color:#754919;margin:6px 0 12px;font-size:13px}
+.issue-actions{display:flex;gap:8px;flex-wrap:wrap}
+.issue-actions button{color:#834712;border-color:#ebc88b;background:#fffdf8}
+.issue-actions button:first-child{background:#ffe3ad;font-weight:600}
+.issue-actions button:hover{background:#ffda91}
+.flagged{background:#fffbf2}
+.current-issue,.flagged:focus{outline:2px solid #e99830;outline-offset:-2px;background:#ffedc6}
+.year-flag{background:transparent;border:0;color:#ae5700;padding:3px 8px 3px 0;font-size:16px}
+.table-scroll th{z-index:1}

@@ -45,3 +45,17 @@ test('state changes affect take-home pay consistently across modes',()=>{
  assert.equal(a[0].statePaid,1995.5);
  assert.equal(a.at(-1).statePaid,0);
 });
+import {newPath,shortfallHint} from '../lib/project.mjs';
+test('independent paths share the timeline without copying financial data',()=>{
+ const a=newPath(sample,'A'),b=newPath(sample,'B');
+ a.accounts[0].balance=2000;
+ assert.equal(b.accounts[0].balance,0);
+ assert.equal(project(b).length,project(sample).length);
+ assert.equal(project(b)[0].investments,0);
+ assert.equal(b.milestones.length,0);
+ assert.equal(b.loans[0].balance,0);
+});
+test('year guidance distinguishes purchase and retirement shortfalls',()=>{
+ assert.match(shortfallHint({homeUpfront:50000,age:30},55),/home purchase/);
+ assert.match(shortfallHint({age:60},55),/retiring later/);
+});
