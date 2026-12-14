@@ -8,3 +8,9 @@
 
 .account-avatar{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:38px;height:38px;border-radius:50%;background:#eaf2ff;color:#007aff;border:1px solid #d6e6ff;text-decoration:none}.account-avatar:hover{background:#dceaff}.account-avatar:focus-visible{outline:3px solid #84baff;outline-offset:3px}
 .preset>div{display:flex;gap:3px;background:#f0f3f8;border-radius:10px;padding:3px}.preset button{flex:1;padding:9px 2px;font-size:12px;border:0}.preset h3{margin:18px 0 7px}.tax-note{font-size:12px;color:#52627a;line-height:1.55}.tax-note b{color:#182338}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+html{scrollbar-gutter:stable}
+aside select{display:block;width:100%;font:inherit;font-size:14px;color:#26344b;background:#fafbfd;border:1px solid #dfe5ef;border-radius:8px;margin-top:7px;padding:10px}
+aside .advanced-editor{padding:0;border:0;margin:20px 0}
+aside .year-editor{grid-template-columns:1fr}
+.results,aside{min-width:0}
+@media(max-width:700px){.workspace{display:flex;flex-direction:column}.results{display:contents}.stats{order:-1;margin:0}aside,.chart-card,.table-card{width:100%}}

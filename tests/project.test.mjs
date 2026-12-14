@@ -27,3 +27,21 @@ test('automatic tax applies deduction, marginal rates and employee payroll tax',
  assert.equal(rows[0].taxPaid,estimateTax(65000));
  assert.equal(rows.at(-1).taxPaid,0);
 });
+import {states,stateTax} from '../lib/state-tax.mjs';
+test('state schedules cover 50 states and DC and exclude WA capital gains',()=>{
+ assert.equal(Object.keys(states).length,51);
+ for(const state of Object.keys(states)){
+  assert.equal(stateTax(0,state),0);
+  assert.ok(stateTax(150000,state)>=stateTax(65000,state));
+ }
+ assert.equal(stateTax(1500000,'Washington'),0);
+ assert.equal(stateTax(100000,'Pennsylvania'),3070);
+ assert.equal(stateTax(5540+11079+100,'California'),112.79);
+});
+test('state changes affect take-home pay consistently across modes',()=>{
+ const pa={...sample,state:'Pennsylvania'};
+ const a=project(pa),b=project({...pa,manualTax:true,tax:99});
+ assert.deepEqual(a,b);
+ assert.equal(a[0].statePaid,1995.5);
+ assert.equal(a.at(-1).statePaid,0);
+});
