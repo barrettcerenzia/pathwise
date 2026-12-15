@@ -14,7 +14,7 @@ const steps=[
  ['#house','Home purchase','Turn on the purchase option and choose an age. The upfront cost applies once and the new monthly cost replaces your housing expense.'],
  ['#family','Children and family','Add a named monthly expense. Leave it ongoing or uncheck Ongoing expense to set the last age it applies.'],
  ['#loans','Debts','Add credit cards or loans, enter each balance, APR and monthly minimum, then choose which debt gets extra payments first.'],
- ['.chart-card','Compare your paths','Switch between portfolio, salary and contributions. Dashed lines show retirement. Scroll down for annual figures and orange shortfall flags.'],
+ ['.chart-card','Compare your paths','Switch between portfolio, salary, contributions and debt. Dashed lines show retirement. Scroll down for annual figures and orange shortfall flags.'],
  ['.actions','Keep your work','Save on this browser before leaving. Guest saves stay on this device. Use the avatar to sign in for separate account saves across devices.']
 ];
 export default function Tour({advanced,setAdvanced}){

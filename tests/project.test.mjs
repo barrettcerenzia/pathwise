@@ -116,3 +116,18 @@ test('fractional paycheck rates track promotions and override fixed amounts',()=
  assert.equal(rows.find(r=>r.age===28).contribution,6525);
  assert.equal(project({...plan,contributionRate:null})[0].contribution,10500);
 });
+
+test('Auto invests the full annual surplus after debt, family and home costs',()=>{
+ const plan={...sample,contributionRate:'auto',
+   familyEvents:[{startAge:25,endAge:27,monthly:400}],
+   home:{enabled:true,age:29,upfront:150000,monthly:1900}};
+ const rows=project(JSON.parse(JSON.stringify(plan)));
+ assert.equal(rows[0].loanPaid,4560);
+ assert.equal(rows[0].contribution,18115.50);
+ assert.ok(rows.find(r=>r.age===29).shortfall>0);
+ for(const r of rows){
+   const left=r.salary-r.taxPaid-r.expenses-r.loanPaid;
+   assert.equal(r.contribution,r.age>=plan.retirementAge?0:Math.max(0,left));
+   if(left>=0&&r.age<plan.retirementAge) assert.equal(r.cash,0);
+ }
+});
