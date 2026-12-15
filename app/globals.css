@@ -63,3 +63,12 @@ footer p{font-size:12px;color:#55647a}
 .account-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px;margin-top:16px}
 .account-grid>div{padding:14px;background:#f5f8fc;border-radius:14px;overflow-wrap:anywhere;font-size:14px}
 .account-grid strong{display:block;font-size:clamp(17px,1.6vw,23px);margin:6px 0}
+.priority-list{padding:0;margin:12px 0 4px;list-style:none;user-select:none}
+.priority-list li{display:flex;align-items:center;position:relative;border-radius:10px;background:#f5f8fc;margin:5px 0;min-height:44px}
+.priority-list .grip{touch-action:none;cursor:grab;padding:0;display:grid;place-items:center;width:40px;height:44px;background:transparent;fill:#617894;border:0;flex-shrink:0}
+.priority-list .grip:focus-visible{outline:2px solid #007aff}
+.priority-list .check-label{margin:0;flex:1;padding:6px 4px 6px 0}
+.priority-list .moving{z-index:2}
+.priority-list .moving .grip{cursor:grabbing}
+.priority-list .destination{outline:2px dashed #007aff;background:#dfedff}
+.priority-preview{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;padding-left:44px;border-radius:10px;background:#fff;color:#0062c5;font-weight:600;font-size:13px;box-shadow:0 4px 18px #00428833}

@@ -195,3 +195,17 @@ test('milestone rent persists until a home purchase, even with a simultaneous mo
  assert.deepEqual(rows.slice(0,6).map(r=>r.ownerCost),[0,0,0,22800,22800,25200]);
  assert.equal(rows[3].expenses,(1900+450+300+400)*12+1234);
 });
+
+import {movePriority,orderedPriorities} from '../lib/auto.mjs';
+test('saved Auto order changes actual funding without changing the default or duplicating caps',()=>{
+ const plan={...sample,contributionRate:'auto',expenses:{Housing:3000},loans:[]};
+ const order=movePriority(null,'roth',0);
+ const first=project(JSON.parse(JSON.stringify({...plan,priorityOrder:order})))[0];
+ assert.equal(first.accountRows[1].deposit,7500);
+ const front=movePriority(order,'brokerage',0);
+ assert.deepEqual(allocateAuto(sample.accounts,2000,65000,[],1,front).deposits,[0,0,0,2000]);
+ assert.deepEqual(allocateAuto(sample.accounts,2000,65000,['brokerage'],1,front).deposits,[0,2000,0,0]);
+ assert.deepEqual(allocateAuto(sample.accounts,2000,65000).deposits,[2000,0,0,0]);
+ assert.equal(orderedPriorities(['bad','match','match']).length,5);
+ assert.deepEqual(allocateAuto(sample.accounts,40000,65000,[],1,['rest','match']).deposits,[25500,7500,4500,2500]);
+});

@@ -1,7 +1,7 @@
 'use client';
 import {stateBudget,changeBudget,loadBudget} from '../lib/budget.mjs';
 import AccountGrowth from './AccountGrowth';
-import {priorities} from '../lib/auto.mjs';
+import PriorityList from './PriorityList';
 import Tour from './Tour';
 import {useState,useEffect,useRef} from 'react';
 import {getSupabase} from '../lib/supabase';
@@ -149,11 +149,7 @@ export default function Page(){
 <button disabled={!nextYear} onClick={()=>update('milestones',[...p.milestones,{age:nextYear.age,title:'New role',salary:Math.round(nextYear.salary)}])}>+ Add milestone</button></details>
 {advanced?<><details id="living" open><summary>Monthly living expenses</summary><small>Editing a cost switches this path to a custom budget that stays fixed when you change states.</small>{Object.entries(p.expenses).map(([k,v])=><Field key={k} label={k} value={v} onChange={n=>replacePath({...p,useMedian:false,customExpenses:undefined,expenses:{...p.expenses,[k]:n}})}/>)}</details><details id="investing"><summary>Investment accounts</summary><p className="tax-note">Disabled accounts keep their balances and growth but receive no new deposits.</p>
 {automatic?<section><h3>Auto priority order</h3>
-{priorities.map(([id,name,label],i)=><label className="check-label" key={id}>
-<input type="checkbox" disabled={p.accounts.find(a=>a.name===name)?.disabled}
- checked={!p.disabledSteps?.includes(id)&&!p.accounts.find(a=>a.name===name)?.disabled}
- onChange={e=>update('disabledSteps',e.target.checked?p.disabledSteps.filter(x=>x!==id):[...(p.disabledSteps??[]),id])}/>
- {i+1}. {label}</label>)}
+<PriorityList key={active} path={p} update={update}/>
 <small>2027 employee limits start at $25,500 for both 401(k) steps combined, $7,500 for Roth IRA and $4,500 for a self-only HSA. Future limits scale with inflation. Assumes eligibility, no catch-up contributions and a dollar-for-dollar match up to the selected percentage. Unallocated money stays in cash flow.</small>
 </section>:p.contributionRate!=null&&<p className="tax-note">Your {p.contributionRate}% rate sets the total. Account settings determine the split. If all weights are zero, the first enabled account receives the total.</p>}
 {p.accounts.map((a,i)=><div className="mini" key={i}><h3>{a.name}</h3>
