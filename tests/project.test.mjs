@@ -108,3 +108,11 @@ test('minimums take priority over investing and remain payable from retirement w
  assert.equal(retired.debt,800);
  assert.equal(retired.cash,1200);
 });
+
+test('fractional paycheck rates track promotions and override fixed amounts',()=>{
+ const plan={...sample,contributionRate:7.25};
+ const rows=project(JSON.parse(JSON.stringify(plan)));
+ assert.equal(rows[0].contribution,4712.5);
+ assert.equal(rows.find(r=>r.age===28).contribution,6525);
+ assert.equal(project({...plan,contributionRate:null})[0].contribution,10500);
+});
