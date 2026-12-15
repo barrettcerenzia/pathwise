@@ -1,7 +1,7 @@
 import {useRef,useState} from 'react';
 import {movePriority,orderedPriorities} from '../lib/auto.mjs';
 
-export default function PriorityList({path,update}){
+export default function PriorityList({path,update,configureReserve}){
  const list=useRef(null);
  const [drag,setDrag]=useState(null);
  const [announcement,announce]=useState('');
@@ -24,7 +24,7 @@ export default function PriorityList({path,update}){
   <ol className="priority-list" ref={list}>
    {items.map(([id,name,label],i)=>{
      const unavailable=!!path.accounts.find(a=>a.name===name)?.disabled;
-     const enabled=!unavailable&&!disabled.includes(id);
+     const enabled=!unavailable&&!disabled.includes(id)&&(id!=='reserve'||path.reserveMonths>0);
      return <li key={id} className={drag?.id===id?'moving':drag?.to===i?'destination':''}>
       <button type="button" className="grip" aria-label={'Move '+label+', priority '+(i+1)}
        aria-keyshortcuts="ArrowUp ArrowDown"
@@ -56,7 +56,7 @@ export default function PriorityList({path,update}){
       </button>
       <label className="check-label">
        <input type="checkbox" disabled={unavailable} checked={enabled}
-        onChange={e=>update('disabledSteps',e.target.checked?disabled.filter(x=>x!==id):[...disabled,id])}/>
+        onChange={e=>id==='reserve'?configureReserve(e.target.checked?(path.reserveMonths||3):0):update('disabledSteps',e.target.checked?disabled.filter(x=>x!==id):[...disabled,id])}/>
        {i+1}. {label}
       </label>
       {drag?.id===id&&<span aria-hidden="true" className="priority-preview" style={{transform:'translateY('+drag.offset+'px)'}}>{drag.to+1}. {label}</span>}

@@ -206,6 +206,47 @@ test('saved Auto order changes actual funding without changing the default or du
  assert.deepEqual(allocateAuto(sample.accounts,2000,65000,[],1,front).deposits,[0,0,0,2000]);
  assert.deepEqual(allocateAuto(sample.accounts,2000,65000,['brokerage'],1,front).deposits,[0,2000,0,0]);
  assert.deepEqual(allocateAuto(sample.accounts,2000,65000).deposits,[2000,0,0,0]);
- assert.equal(orderedPriorities(['bad','match','match']).length,5);
+ assert.equal(orderedPriorities(['bad','match','match']).length,6);
  assert.deepEqual(allocateAuto(sample.accounts,40000,65000,[],1,['rest','match']).deposits,[25500,7500,4500,2500]);
+});
+
+test('reserve tops up from existing cash once and follows recurring costs without counting upfront costs',()=>{
+ const p={...sample,contributionRate:'auto',salary:140000,loans:[],inflation:0,
+   startingReserve:2000,reserveMonths:3,expenses:{Housing:1000,Food:500},
+   home:{enabled:true,age:25,monthly:2000,upfront:10000},
+   familyEvents:[{startAge:25,endAge:25,monthly:500}]};
+ const rows=project(p);
+ assert.deepEqual(rows.slice(0,4).map(r=>r.reserveTarget),[4500,4500,9000,7500]);
+ assert.deepEqual(rows.slice(0,4).map(r=>r.reserveDeposit),[2500,0,4500,0]);
+ assert.equal(rows[3].reserve,9000);
+ for(const r of rows){
+   assert.equal(r.netWorth,r.investments+r.reserve-r.debt);
+   assert.ok(Math.abs(r.salary+r.withdrawal-r.taxPaid-r.expenses-r.reserveDeposit-r.contribution-r.cash)<1e-6);
+   if(r.age>=p.retirementAge)assert.equal(r.reserveDeposit,0);
+ }
+});
+test('reserve is first on legacy paths, can move after match, and respects available cash',()=>{
+ const p={...sample,contributionRate:'auto',reserveMonths:12,priorityOrder:['match','roth','rest','hsa','brokerage']};
+ const a=project(p)[0];
+ assert.equal(a.contribution,0);
+ assert.equal(a.reserve,18115.5);
+ const b=project({...p,priorityOrder:movePriority(p.priorityOrder,'reserve',1)})[0];
+ assert.equal(b.match,2600);
+ assert.equal(b.contribution,2600);
+ assert.equal(b.reserve,15515.5);
+ assert.equal(project({...p,disabledSteps:['reserve']})[0].reserve,0);
+ assert.equal(project({...p,salary:0})[0].reserve,0);
+});
+test('rent and home costs track moves before and at the starting age, with inflation applied once',()=>{
+ const p={...sample,age:30,expenses:{Housing:1200,Food:400},inflation:5,
+  home:{enabled:true,age:26,monthly:1700,upfront:30000},
+  milestones:[{age:25,housing:900,salary:60000},{age:28,housing:2000,salary:75000}]};
+ const [a,b]=project(p);
+ assert.equal(a.rent,0);
+ assert.equal(a.ownerCost,24000);
+ assert.equal(a.homeUpfront,0);
+ assert.equal(b.expenses,30240);
+ assert.equal(project({...p,home:null})[0].rent,24000);
+ const moved=project({...p,milestones:[...p.milestones,{age:30,housing:2200,salary:81000}]})[0];
+ assert.equal(moved.ownerCost,26400);
 });
