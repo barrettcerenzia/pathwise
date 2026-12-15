@@ -217,8 +217,8 @@ test('reserve tops up from existing cash once and follows recurring costs withou
    familyEvents:[{startAge:25,endAge:25,monthly:500}]};
  const rows=project(p);
  assert.deepEqual(rows.slice(0,4).map(r=>r.reserveTarget),[4500,4500,9000,7500]);
- assert.deepEqual(rows.slice(0,4).map(r=>r.reserveDeposit),[2500,0,4500,0]);
- assert.equal(rows[3].reserve,9000);
+ assert.deepEqual(rows.slice(0,4).map(r=>r.reserveDeposit),[2440,0,9000-4635*1.03,0]);
+ assert.equal(rows[3].reserve,9270);
  for(const r of rows){
    assert.equal(r.netWorth,r.investments+r.reserve-r.debt);
    assert.ok(Math.abs(r.salary+r.withdrawal-r.taxPaid-r.expenses-r.reserveDeposit-r.contribution-r.cash)<1e-6);
@@ -249,4 +249,48 @@ test('rent and home costs track moves before and at the starting age, with infla
  assert.equal(project({...p,home:null})[0].rent,24000);
  const moved=project({...p,milestones:[...p.milestones,{age:30,housing:2200,salary:81000}]})[0];
  assert.equal(moved.ownerCost,26400);
+});
+
+test('cash covers a gap, earns 3% on the remainder and overrides brokerage-first until restored',()=>{
+ const plan={...sample,expenses:{Housing:1000},loans:[],inflation:0,raise:0,startingReserve:18000,
+   reserveMonths:12,priorityOrder:['brokerage','reserve'],contributionRate:'auto',salary:0,
+   milestones:[{age:24,salary:16000},{age:25,salary:75000}]};
+ const [gap,partial,full,next]=project(plan);
+ assert.equal(gap.reserveUsed,12000);
+ assert.equal(gap.reserveInterest,180);
+ assert.equal(gap.reserve,6180);
+ assert.equal(gap.shortfall,0);
+ assert.equal(gap.cash,0);
+ assert.equal(partial.contribution,0);
+ assert.ok(partial.reserveDeposit>0&&partial.reserve<12000);
+ assert.equal(full.reserve,12000);
+ assert.ok(full.reserveDeposit>0&&full.contribution>0);
+ assert.equal(full.accountRows[3].deposit,full.contribution);
+ assert.equal(next.reserveInterest,360);
+ assert.equal(next.reserve,12360);
+ for(const r of [gap,partial,full,next]){
+   assert.ok(Math.abs(r.salary-r.taxPaid+r.reserveUsed-r.expenses-r.reserveDeposit-r.contribution-r.cash)<1e-6);
+ }
+});
+test('emergency withdrawals pay actual minimums, exclude extra debt and keep uncovered costs flagged',()=>{
+ const p={...sample,startingReserve:900,reserveMonths:3,expenses:{Housing:0},salary:0,
+   contributionRate:'auto',loans:[{balance:2000,apr:0,minimum:100}],extraLoan:500};
+ const row=project(p)[0];
+ assert.equal(row.reserveUsed,900);
+ assert.equal(row.loanPaid,900);
+ assert.equal(row.debt,1100);
+ assert.equal(row.shortfall,300);
+ assert.equal(row.reserve,0);
+ const disabled=project({...p,disabledSteps:['reserve']})[0];
+ assert.equal(disabled.reserveUsed,0);
+ assert.equal(disabled.reserve,927);
+});
+test('retirement withdrawals precede cash and manual savings cannot use the fund',()=>{
+ const p={...sample,startingReserve:20000,reserveMonths:3,expenses:{Housing:1000},loans:[],retirementAge:23};
+ const first=project(p)[0];
+ assert.equal(first.reserveUsed,12000-first.withdrawal);
+ assert.equal(first.shortfall,0);
+ const manual=project({...p,retirementAge:55,contributionRate:100})[0];
+ assert.equal(manual.reserveUsed,0);
+ assert.ok(manual.shortfall>0);
 });

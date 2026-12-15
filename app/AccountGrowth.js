@@ -33,7 +33,8 @@ export default function AccountGrowth({rows,retirement,path}){
   {(selected.reserveTarget>0||selected.reserve>0)&&<section className="expense-summary">
    <h3>Emergency fund <b>{usd.format(selected.reserve)}</b></h3>
    {selected.reserveTarget>0&&<progress style={{width:'100%'}} aria-label="Emergency fund progress" max={selected.reserveTarget} value={Math.min(selected.reserve,selected.reserveTarget)}/>}
-   <small>Added {usd.format(selected.reserveDeposit)} in {selected.year}{selected.reserveTarget>0?' · Target '+usd.format(selected.reserveTarget):''} · Separate from investments</small>
+   <small>{selected.year} · Added {usd.format(selected.reserveDeposit)} · Used {usd.format(selected.reserveUsed)} · Interest (3%) {usd.format(selected.reserveInterest)}{selected.reserveTarget>0?' · Target '+usd.format(selected.reserveTarget):''} · Separate from investments</small>
+   {selected.rebuilding&&<small>Auto will refill the fund before investing again.</small>}
   </section>}
   <p>Total invested <b>{usd.format(selected.investments)}</b></p>
   {selected.unallocated>0.005&&<p>{usd.format(selected.unallocated)} stayed in cash after contribution limits and disabled accounts.</p>}
