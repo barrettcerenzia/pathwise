@@ -89,3 +89,22 @@ test('existing savings grow once at age 35 and reset independently',()=>{
  assert.equal(allocateBalance(sample.accounts,12345.67).reduce((n,a)=>n+Math.round(a.balance*100),0),1234567);
  assert.equal(sample.accounts[0].balance,5000);
 });
+
+test('credit cards and loans share one extra budget and round-trip in saved plans',()=>{
+ const plan={...sample,loans:[{name:'Card',balance:5000,apr:24,minimum:120},{name:'Car',balance:900,apr:0,minimum:25}],extraLoan:100};
+ const first=project(JSON.parse(JSON.stringify(plan)))[0];
+ const small=project({...plan,loanStrategy:'snowball'})[0];
+ assert.equal(first.loanPaid,2940);
+ assert.ok(first.interest<small.interest);
+ assert.ok(first.debt<small.debt);
+ assert.equal(project({...plan,loans:[]})[0].debt,0);
+});
+test('minimums take priority over investing and remain payable from retirement withdrawals',()=>{
+ const plan={...sample,expenses:{Housing:0},contributionRate:100,extraLoan:0,loans:[{name:'Card',balance:2000,apr:0,minimum:100}]};
+ const row=project(plan)[0];
+ assert.equal(row.loanPaid,1200);
+ assert.equal(row.contribution,row.salary-row.taxPaid-1200);
+ const retired=project({...plan,retirementAge:plan.age,accounts:[{...sample.accounts[0],balance:60000}]})[0];
+ assert.equal(retired.debt,800);
+ assert.equal(retired.cash,1200);
+});
