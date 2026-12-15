@@ -5,7 +5,7 @@ const key='pathwise.tour.v1';
 const steps=[
  ['.goal','Set your retirement goal','Choose annual income or a total portfolio target. Enter an amount in today’s dollars. Switching views converts the same goal.'],
  ['.fields','Enter your salary','Set your starting age for all paths, gross annual salary and retirement age. Press Enter or leave a field to update the projection.'],
- ['.preset','Choose your assumptions','Pick a raise, investment return and share of gross pay to invest. Select your state below to estimate income and payroll taxes.'],
+ ['.preset','Choose your assumptions','Choose a raise, return and state. Pick a paycheck percentage or choose Auto to invest each year’s surplus after expenses and debt payments.'],
  ['.mode-toggle','Explore Advanced mode','This switch reveals detailed settings. The next steps open them for you. You can change the withdrawal rate in the sidebar.'],
  ['#advanced-editor','Adjust a specific year','Enter a salary for a year to override a milestone. Later raises use that salary until the next change. Clear the override to undo it.'],
  ['#living','Monthly living expenses','Enter monthly costs by category. The projection increases them each year with inflation.'],
