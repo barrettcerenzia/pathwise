@@ -154,3 +154,44 @@ test('legacy costs and custom overrides survive state changes and reloads',()=>{
  assert.deepEqual(saved.expenses,budgets.California);
  assert.deepEqual(changeBudget(saved,'Washington',false).expenses,sample.expenses);
 });
+
+import {allocateAuto} from '../lib/auto.mjs';
+test('Auto fills the match, Roth, remaining 401(k), HSA and brokerage in sequence',()=>{
+ const split=n=>allocateAuto(sample.accounts,n,100000).deposits;
+ assert.deepEqual(split(3000),[3000,0,0,0]);
+ assert.deepEqual(split(5000),[4000,1000,0,0]);
+ assert.deepEqual(split(12000),[4500,7500,0,0]);
+ assert.deepEqual(split(34000),[25500,7500,1000,0]);
+ assert.deepEqual(split(40000),[25500,7500,4500,2500]);
+ assert.deepEqual(allocateAuto(sample.accounts,12000,100000,['match']).deposits,[4500,7500,0,0]);
+ assert.deepEqual(allocateAuto(sample.accounts,12000,100000,['rest']).deposits,[4000,7500,500,0]);
+});
+test('disabled accounts retain balances, skipped excess remains cash and chart totals reconcile',()=>{
+ const plan={...sample,contributionRate:'auto',salary:120000,accounts:sample.accounts.map(a=>({...a,disabled:a.name!=='401(k)'}))};
+ const rows=project(plan),r=rows[0];
+ assert.equal(r.accountRows[1].balance,2120);
+ assert.equal(r.contribution,25500);
+ assert.equal(r.match,4800);
+ assert.equal(r.cash,r.unallocated);
+ for(const row of rows){
+  assert.equal(row.investments,row.accountRows.reduce((n,a)=>n+a.balance,0));
+  assert.ok(Math.abs(row.contribution-row.accountRows.reduce((n,a)=>n+a.deposit,0))<1e-6);
+ }
+});
+test('a taxable one-time bonus increases Auto deposits without changing next salary',()=>{
+ const plan={...sample,contributionRate:'auto',bonuses:{23:5000}};
+ const [r,next]=project(plan),base=project({...plan,bonuses:{}})[0];
+ assert.equal(r.bonus,5000);
+ assert.ok(r.taxPaid>base.taxPaid);
+ assert.ok(r.contribution>base.contribution);
+ assert.equal(next.salary,66300);
+ assert.equal(next.bonus,0);
+});
+test('milestone rent persists until a home purchase, even with a simultaneous move',()=>{
+ const plan={...sample,inflation:0,home:{enabled:true,age:26,upfront:1234,monthly:1900},
+ milestones:[24,26,28].map((age,i)=>({age,salary:70000,housing:[1000,3000,2100][i]}))};
+ const rows=project(plan);
+ assert.deepEqual(rows.slice(0,6).map(r=>r.rent),[18000,12000,12000,0,0,0]);
+ assert.deepEqual(rows.slice(0,6).map(r=>r.ownerCost),[0,0,0,22800,22800,25200]);
+ assert.equal(rows[3].expenses,(1900+450+300+400)*12+1234);
+});
