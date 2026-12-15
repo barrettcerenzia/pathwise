@@ -6,3 +6,7 @@ law, applicable platform terms or prior written permission from the owner.
 
 Third-party components remain subject to their respective licenses.
 See public/third-party-notices.txt for dependency notices.
+
+State budget data in lib/state-costs.mjs
+Adapted county budget data © Economic Policy Institute, March 2026. State medians licensed under CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
+Source https://www.epi.org/resources/budget/

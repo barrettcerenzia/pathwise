@@ -131,3 +131,26 @@ test('Auto invests the full annual surplus after debt, family and home costs',()
    if(left>=0&&r.age<plan.retirementAge) assert.equal(r.cash,0);
  }
 });
+
+import {budgets} from '../lib/state-costs.mjs';
+import {stateBudget,changeBudget,loadBudget} from '../lib/budget.mjs';
+test('state costs cover every tax jurisdiction and follow Auto without double-counting tax',()=>{
+ assert.deepEqual(Object.keys(budgets),Object.keys(states));
+ for(const state of Object.keys(states))assert.ok(Object.values(stateBudget(state)).every(n=>n>0));
+ const path={...newPath(sample,'Costs'),salary:100000,contributionRate:'auto'};
+ const wa=project(path)[0],ca=project(changeBudget(path,'California'))[0];
+ assert.equal(wa.expenses,3289*12);
+ assert.equal(ca.expenses,3902*12);
+ assert.equal(ca.contribution,100000-ca.taxPaid-ca.expenses);
+ assert.ok(ca.contribution<wa.contribution);
+});
+test('legacy costs and custom overrides survive state changes and reloads',()=>{
+ const blank=loadBudget({...sample,state:'California',expenses:{Housing:0}});
+ assert.deepEqual(blank.expenses,budgets.California);
+ const custom=changeBudget(loadBudget(sample),'California');
+ assert.deepEqual(custom.expenses,sample.expenses);
+ const median=changeBudget(custom,'California',true);
+ const saved=loadBudget(JSON.parse(JSON.stringify(median)));
+ assert.deepEqual(saved.expenses,budgets.California);
+ assert.deepEqual(changeBudget(saved,'Washington',false).expenses,sample.expenses);
+});
